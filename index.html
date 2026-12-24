@@ -1,0 +1,47 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<h1>Drop</h1>
+<input type="file" id="pick">
+<p id="msg"></p>
+<h2>From laptop</h2>
+<ul id="list"></ul>
+<h2>Shared text</h2>
+<textarea id="note" rows="4"></textarea>
+<button id="save">Save</button>
+<script>
+pick.onchange = async () => {
+  const file = pick.files[0];
+  await fetch("/upload/" + encodeURIComponent(file.name), {method: "PUT", body: file});
+  msg.textContent = "File(s) saved" + file.name;
+};
+
+save.onclick = async () =>{
+  await fetch("/text",{method:"PUT",body:note.value});
+  msg.textContent = "Text Saved";
+ 
+
+
+
+};
+
+async function load() {
+  const names = await (await fetch("/files")).json();
+  for (const name of names) {
+    const link = document.createElement("a");
+    link.href = "/download/" + encodeURIComponent(name);
+    link.textContent = name;
+    const item = document.createElement("li");
+    item.append(link);
+    list.append(item);
+  }
+}
+load();
+
+async function loadText() {
+  const reply = await (await fetch("/text")).json();
+  note.value = reply.text;
+}
+loadText();
+
+
+
+</script>
