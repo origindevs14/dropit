@@ -23,7 +23,14 @@ def hello():
 @app.put("/upload/{name}")
 async def upload(name:str,request:Request):
      data = await request.body()
-     (INBOX / Path(name).name).write_bytes(data)
+     target = INBOX / Path(name).name
+     number  = 1
+     while target.exists():
+           target = INBOX/f"{Path(name).stem}({number}){Path(name).suffix}"
+           number +=1 
+           
+ 
+     target.write_bytes(data)
      return {"saved": name}
 
 
