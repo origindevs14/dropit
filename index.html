@@ -1,6 +1,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <h1>Drop</h1>
-<input type="file" id="pick">
+<input type="file" id="pick" multiple>
 <p id="msg"></p>
 <h2>From laptop</h2>
 <ul id="list"></ul>
@@ -9,9 +9,19 @@
 <button id="save">Save</button>
 <script>
 pick.onchange = async () => {
-  const file = pick.files[0];
-  await fetch("/upload/" + encodeURIComponent(file.name), {method: "PUT", body: file});
-  msg.textContent = "File(s) saved" + file.name;
+  const files = [...pick.files];
+  let done = 0;
+  for(const file of files) {
+       msg.textContent = `Sending ${done + 1} of {files.length}...`;
+       const reply = await fetch("/upload/" + encodeURIComponent(file.name),{method:"PUT",body:file});
+       if(!reply.ok) break;
+       done++
+
+
+
+}
+  msg.textContent = `Sent ${done} of ${files.length}...`;
+  pick.value = ""
 };
 
 save.onclick = async () =>{
